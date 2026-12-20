@@ -1,55 +1,78 @@
-// Money is stored in cents. Rates and percentages are integers scaled as below.
+// Integer cents for money, basis points for percentages and 1/10000 for FX.
 (function (root) {
   'use strict';
-
-  function decimal(input, digits, max) {
+  function invalid(field) {
+    const error = new RangeError(field);
+    error.field = field;
+    throw error;
+  }
+  function decimal(input, digits, max, field) {
     const value = String(input).trim().replace(',', '.');
-    const pattern = new RegExp('^[0-9]{1,9}(?:[.][0-9]{1,' + digits + '})?$');
-    if (!pattern.test(value)) throw new RangeError('Invalid decimal');
+    if (!new RegExp('^[0-9]{1,9}(?:[.][0-9]{1,' + digits + '})?$').test(value)) invalid(field);
     const [whole, fraction = ''] = value.split('.');
     const scaled = BigInt(whole + fraction.padEnd(digits, '0'));
-    if (scaled > max) throw new RangeError('Above limit');
+    if (scaled > max) invalid(field);
     return scaled;
   }
+  const money = (input, field) => decimal(input, 2, 9999999999n, field);
+  const percent = (input, field) => decimal(input, 2, 10000n, field);
+  const round = (amount) => (amount + 5000n) / 10000n;
 
-  function money(value) {
-    return decimal(value, 2, 9999999999n);
+  function count(input, field) {
+    if (!/^(0|[1-9][0-9]{0,2})$/.test(String(input))) invalid(field);
+    return BigInt(input);
   }
-
-  // For non-negative values only. Round half up once at each line boundary.
-  function round(numerator, denominator) {
-    return (numerator + denominator / 2n) / denominator;
+  function convert(cents, rate) {
+    const fx = decimal(rate, 4, 99999999n, 'rate');
+    if (fx === 0n) invalid('rate');
+    return round(cents * fx);
   }
-
-  function calculate({ people, price, fee, discount, cost, commission, rate }) {
-    if (!/^[1-9][0-9]{0,2}$/.test(String(people))) throw new RangeError('Party size');
-    const count = BigInt(people);
-    const base = money(price) * count;
-    const fees = money(fee) * count;
-    const savings = round(base * decimal(discount, 2, 10000n), 10000n);
+  function service(item) {
+    const adults = count(item.people, 'people');
+    const children = count(item.children === undefined ? 0 : item.children, 'children');
+    if (adults + children < 1n || adults + children > 999n) invalid('people');
+    const part = (qty, key) => (qty ? qty * money(item[key], key) : 0n);
+    const base = part(adults, 'price') + part(children, 'childPrice');
+    const fees = part(adults, 'fee') + part(children, 'childFee');
+    const savings = round(base * percent(item.discount, 'discount'));
     const total = base - savings + fees;
-    const payout = round(total * decimal(commission, 2, 10000n), 10000n);
-    const fx = decimal(rate, 4, 99999999n);
-    if (fx === 0n || total === 0n) throw new RangeError('Zero rate or total');
-    // cost is the entire group's expense, including any fees paid to third parties.
-    const balance = total - money(cost) - payout;
-    return { base, savings, fees, total, payout, balance, converted: round(total * fx, 10000n) };
+    if (!total) invalid(adults ? 'price' : 'childPrice');
+    const payout = round(total * percent(item.commission, 'commission'));
+    const balance = total - money(item.cost, 'cost') - payout;
+    return { base, savings, fees, total, payout, balance };
   }
-
+  // Compatibility with v0.1 single-service clients.
+  function calculate(item) {
+    const line = service(item);
+    return { ...line, converted: convert(line.total, item.rate) };
+  }
+  function itinerary(items, rate) {
+    if (!Array.isArray(items) || !items.length || items.length > 20) invalid('items');
+    const totals = { base: 0n, fees: 0n, savings: 0n, total: 0n, payout: 0n, balance: 0n };
+    const lines = items.map((item, index) => {
+      try {
+        const line = service(item);
+        for (const key of Object.keys(totals)) totals[key] += line[key];
+        return line;
+      } catch (error) {
+        error.index = index;
+        throw error;
+      }
+    });
+    return { lines, ...totals, converted: convert(totals.total, rate) };
+  }
   function format(cents, lang, currency) {
     const absolute = cents < 0n ? -cents : cents;
-    const separator = lang === 'pt-BR' ? ',' : '.';
     return (
       (cents < 0n ? '−' : '') +
       currency +
       ' ' +
       (absolute / 100n).toLocaleString(lang) +
-      separator +
+      (lang === 'pt-BR' ? ',' : '.') +
       String(absolute % 100n).padStart(2, '0')
     );
   }
-
-  const api = { calculate, format };
+  const api = { calculate, itinerary, format };
   if (typeof module !== 'undefined') module.exports = api;
   else root.TourQuote = api;
 })(globalThis);

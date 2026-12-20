@@ -1,20 +1,22 @@
 # OpenTourism AI
 
-**An offline quote editor for small tour operators.** Turn a short inquiry into a group estimate in Portuguese, Mexican Spanish or English. Review operating costs separately and copy a customer message without sending the inquiry to an external service.
+**Offline itinerary quotes for small tour operators.** Turn a short inquiry into a group estimate covering up to 20 services in Portuguese, Mexican Spanish or English. Review operating costs separately and copy a customer message without sending the inquiry to an external service.
 
 [Guia em português](docs/pt-BR.md) · [Guía en español](docs/es-MX.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
 
 ## Try it
 
-Download and extract the project. Open **index.html** in a modern browser with JavaScript enabled. Keep the adjacent files together. No server, account, API key or package installation is required.
+Get the **OpenTourism-AI.html** attachment from the [latest release](https://github.com/EAC26/OpenTourism-AI/releases/latest). Save it and open it in a browser with JavaScript enabled. Alternatively, extract the source archive and open **index.html** alongside its other files. No server, account or API key is required.
 
-1. Pick the customer's language. Open the suggestion panel and try “We need an airport transfer”. Review the proposed service before using it.
-2. Replace every example value with a verified price, group size, fee and discount. Changing the service name does **not** load prices.
-3. Select USD or enter the number of MXN or BRL per USD. Only the group total is converted.
-4. Enter the total cost of the group and the applicable commission percentage. Check the remaining amount before copying.
-5. Copy and review the quote. If the browser denies clipboard access, select the displayed text manually.
+1. Pick the customer's language. The initial example keeps a visible sample label in copied and printed quotes. **Choose Start fresh before preparing a real offer.** This clears all sample fields.
+2. Enter a service name or review a suggestion from a short inquiry. A suggestion only changes the title. Confirm the date, quantities and prices yourself.
+3. For each service enter a count from 0 to 999 for each category, with 1–999 guests total. Both the price and fee are **per person**. Set a free child's price to zero and enter any applicable fee separately. Confirm age rules with your supplier.
+4. Enter a discount percentage, the complete group cost for this service (including supplier fees but excluding sales commission), and the applicable commission percentage. The cost field is required. Enter zero only for a known zero cost.
+5. Add other services if needed. The total includes **all** listed services. Quote mutually exclusive options separately.
+6. Select USD or supply the number of BRL or MXN per USD. Review the remaining amount per service and overall. Negative values are highlighted.
+7. Copy the message or use **Print or save PDF**. The browser controls PDF availability. Disable browser headers and footers to avoid exposing file paths. If copying is blocked, select the message displayed below the buttons.
 
-Only the customer message excludes internal figures. **Do not share a full-screen capture** of the editor. The app does not save a history, make bookings, check inventory, fetch rates or send messages. All example prices, costs and exchange rates are synthetic.
+The copied and printed quote excludes internal costs, commission and inquiry text. Never enter private data into a service name. Avoid sharing full-screen captures. The app does not save a history, confirm bookings, fetch rates or send messages. Refreshing closes your current draft.
 
 ## Worked example
 
@@ -28,7 +30,11 @@ Only the customer message excludes internal figures. **Do not share a full-scree
 | Internal costs | Whole group, including any supplier fees | 150.00 |
 | **Remaining** | 231 − 18.48 − 150 | **62.52** |
 
-At the example rate of 5.25 BRL per USD, the estimate is BRL 1,212.75. The remaining amount only reflects entered expenses. A negative result is displayed in red. These formulas are configurable inputs for a single service with one price per guest. Verify your supplier terms before using them.
+At the example rate of 5.25 BRL per USD, the estimate is BRL 1,212.75. The remaining amount only reflects entered expenses. A negative result is displayed in red. Discounts apply to the combined adult and child prices before fees. Commissions apply to the discounted amount plus fees. Verify your supplier terms before using them.
+
+### Mixed-party example
+
+Two adults at USD 80, a child at USD 40 and a 10% discount give USD 180 before fees. Two adult fees of USD 5 and one child fee of USD 2 bring this service to USD 192. Add a second service for USD 39 and the quote totals USD 231. No guest count is added across services because attendance can differ.
 
 ## What the classifier does
 
@@ -47,11 +53,11 @@ Open **dist/OpenTourism-AI.html** to try the standalone version. The build inlin
 
 ## Implementation notes
 
-- [quote.js](quote.js) uses integer cents and BigInt arithmetic. Percentages have two fractional digits and FX rates up to four. Discount, commission and conversion each round half up once at group level.
+- [quote.js](quote.js) uses integer cents and BigInt arithmetic. Percentages have two fractional digits and FX rates up to four. Discounts and commissions round half up per service. FX conversion rounds once on the grand total. The original calculate function remains available for single-service use.
 - [app.js](app.js) renders the editor and builds outgoing text from an explicit list of fields. The service name is copied as entered. Never put internal details in it.
 - Guest counts range from 1 to 999. Enter decimals with a dot or comma and no thousands separators. Each monetary input is capped at USD 99,999,999.99. A zero total or invalid input blocks copying.
-- [tests](tests) covers arithmetic, invalid data, classification, language switching, private fields and clipboard fallback.
+- [Core tests](tests), [itinerary tests](itinerary.test.js) and browser checks cover arithmetic, invalid data, classification, language switching, private fields and clipboard fallback.
 
 ## Project status
 
-Initial release **0.1.0**. No adoption or usage claims. Areas for future work include distinct adult and child prices, multiple services per quote and evaluation against a larger multilingual dataset. See [SECURITY.md](SECURITY.md) before sharing example data.
+Version **0.2.0** adds mixed groups, multiple services, optional service dates and customer-only printing. No adoption or usage claims. Current limitations include manual rate entry, no persistent drafts and no automatic verification of child eligibility. See [SECURITY.md](SECURITY.md) before sharing example data.

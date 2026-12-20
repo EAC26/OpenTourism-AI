@@ -35,65 +35,111 @@
           <div class="cap" data-t="eyebrow"></div>
           <h1 data-t="title"></h1>
         </div>
-        <button type="button" id="reset" data-t="reset"></button>
+        <div class="tools">
+          <button id="reset" data-t="reset"></button>
+          <button class="dark" id="fresh" data-t="fresh"></button>
+        </div>
       </div>
+      <p class="demo" id="demo" data-t="demo"></p>
+      <a id="jump" href="#preview" data-t="jump"></a>
       <div class="layout">
-        <section class="card editor">
-          <h2 data-t="details"></h2>
-          <details>
-            <summary data-t="match"></summary>
-            <p class="note" data-t="explain"></p>
-            <input id="request" maxlength="280" data-label="match" autocomplete="off" />
-            <button id="detect" data-t="suggest"></button>
-            <p id="suggestion" role="status"></p>
-            <button hidden id="apply" data-t="apply"></button>
-          </details>
-          <div class="fields">
-            <label class="wide"
-              ><span data-t="service"></span><input id="service" maxlength="80" autocomplete="off"
-            /></label>
+        <div class="editor">
+          <div id="services"></div>
+          <button id="add" data-t="add"></button>
+          <section class="card">
+            <h2 data-t="conversion"></h2>
+            <div class="fields">
+              <label
+                ><span data-t="currency"></span
+                ><select id="currency">
+                  <option>BRL</option>
+                  <option>MXN</option>
+                  <option>USD</option>
+                </select></label
+              >
+              <label
+                ><span id="rateText"></span><input id="rate" inputmode="decimal" value="5.25"
+              /></label>
+            </div>
+            <p class="note" data-t="rates"></p>
+          </section>
+          <section class="card financial">
+            <h2 data-t="internal"></h2>
+            <div class="line"><span data-t="payout"></span><b id="payout"></b></div>
+            <div class="line"><span data-t="balance"></span><b id="balance"></b></div>
+            <p class="note" data-t="basis"></p>
+          </section>
+        </div>
+        <template id="serviceTemplate">
+          <section class="card service-card">
+            <div class="row">
+              <h2><span data-t="details"></span> <span class="number"></span></h2>
+              <button class="remove" data-t="remove"></button>
+            </div>
+            <details class="ask">
+              <summary data-t="match"></summary>
+              <p class="note" data-t="explain"></p>
+              <input data-key="request" maxlength="280" data-label="match" autocomplete="off" />
+              <button data-key="detect" data-t="suggest"></button>
+              <p data-key="suggestion" role="status"></p>
+              <button hidden data-key="apply" data-t="apply"></button>
+            </details>
+            <div class="fields">
+              <label class="wide"
+                ><span data-t="service"></span
+                ><input data-key="service" maxlength="80" autocomplete="off"
+              /></label>
+              <label class="wide"
+                ><span data-t="date"></span><input type="date" data-key="date"
+              /></label>
+            </div>
+            <div class="rates-grid">
+              <label
+                ><span data-t="adults"></span
+                ><input data-key="people" inputmode="numeric" maxlength="3" value="1"
+              /></label>
+              <label
+                ><span data-t="unit"></span
+                ><input data-key="price" inputmode="decimal" data-label="adultprice"
+              /></label>
+              <label
+                ><span data-t="unitFee"></span
+                ><input data-key="fee" inputmode="decimal" value="0" data-label="adultfee"
+              /></label>
+              <label
+                ><span data-t="children"></span
+                ><input data-key="children" inputmode="numeric" maxlength="3" value="0"
+              /></label>
+              <label
+                ><span data-t="unit"></span
+                ><input data-key="childPrice" inputmode="decimal" data-label="childprice"
+              /></label>
+              <label
+                ><span data-t="unitFee"></span
+                ><input data-key="childFee" inputmode="decimal" value="0" data-label="childfee"
+              /></label>
+            </div>
             <label
-              ><span data-t="people"></span
-              ><input id="people" inputmode="numeric" maxlength="3" value="3"
+              ><span data-t="discount"></span
+              ><input data-key="discount" inputmode="decimal" value="0"
             /></label>
-            <label
-              ><span data-t="price"></span><input id="price" inputmode="decimal" value="80"
-            /></label>
-            <label
-              ><span data-t="fee"></span><input id="fee" inputmode="decimal" value="5"
-            /></label>
-            <label
-              ><span data-t="discount"></span><input id="discount" inputmode="decimal" value="10"
-            /></label>
-            <label
-              ><span data-t="currency"></span
-              ><select id="currency">
-                <option>BRL</option>
-                <option>MXN</option>
-                <option>USD</option>
-              </select></label
-            >
-            <label
-              ><span id="rateText"></span><input id="rate" inputmode="decimal" value="5.25"
-            /></label>
-          </div>
-          <p class="note" data-t="rates"></p>
-          <hr />
-          <h2 data-t="internal"></h2>
-          <div class="fields">
-            <label
-              ><span data-t="cost"></span><input id="cost" inputmode="decimal" value="150"
-            /></label>
-            <label
-              ><span data-t="commission"></span
-              ><input id="commission" inputmode="decimal" value="8"
-            /></label>
-          </div>
-          <div class="line"><span data-t="payout"></span><b id="payout"></b></div>
-          <div class="line"><span data-t="balance"></span><b id="balance"></b></div>
-          <p class="note" data-t="basis"></p>
-        </section>
-        <aside>
+            <p class="note" data-t="feeNote"></p>
+            <div class="private">
+              <div class="cap" data-t="internal"></div>
+              <div class="fields">
+                <label
+                  ><span data-t="cost"></span><input data-key="cost" inputmode="decimal"
+                /></label>
+                <label
+                  ><span data-t="commission"></span
+                  ><input data-key="commission" inputmode="decimal" value="0"
+                /></label>
+              </div>
+              <div class="line"><span data-t="net"></span><b data-key="net"></b></div>
+            </div>
+          </section>
+        </template>
+        <aside id="preview">
           <article class="ticket">
             <div class="scene">
               <svg viewBox="0 0 440 135" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -118,18 +164,22 @@
               <div class="cap" data-t="preview"></div>
             </div>
             <div class="body">
-              <h2 id="tour"></h2>
-              <p id="party"></p>
+              <div class="demo" id="mark" data-t="sample"></div>
+              <div id="itinerary"></div>
               <div class="line"><span data-t="base"></span><b id="base"></b></div>
               <div class="line"><span data-t="saved"></span><b id="savings"></b></div>
               <div class="line"><span data-t="fees"></span><b id="fees"></b></div>
-              <div class="tear"></div>
-              <div class="cap" data-t="total"></div>
-              <strong id="total" aria-live="polite"></strong>
-              <div id="converted"></div>
-              <p class="note" data-t="terms"></p>
-              <p id="error" role="alert" hidden></p>
+              <div class="summary">
+                <div class="tear"></div>
+                <div class="cap" data-t="total"></div>
+                <strong id="total" aria-live="polite"></strong>
+                <div id="converted"></div>
+                <p class="note" data-t="terms"></p>
+              </div>
+              <button id="error" hidden></button>
+              <div id="status" class="sr" role="status"></div>
               <button class="primary" id="copy" data-t="copy"></button>
+              <button id="print" data-t="print"></button>
               <p class="note" role="status" id="feedback"></p>
               <textarea id="fallback" data-label="preview" readonly hidden rows="9"></textarea>
             </div>
@@ -138,7 +188,8 @@
         </aside>
       </div>
     </main>
-    <footer class="wrap">OpenTourism AI &nbsp; / &nbsp; v0.1.0 &nbsp; · &nbsp; MIT</footer>
+
+    <footer class="wrap">OpenTourism AI &nbsp; / &nbsp; v0.2.0 &nbsp; · &nbsp; MIT</footer>
     <script src="quote.js"></script>
     <script src="matcher.js"></script>
     <script src="app.js"></script>

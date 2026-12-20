@@ -327,3 +327,226 @@ footer {
     flex-wrap: wrap;
   }
 }
+.row,
+.tools {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.row {
+  margin-bottom: 16px;
+}
+.row h2 {
+  margin: 0;
+}
+.tools button {
+  font-size: 13px;
+}
+.dark {
+  background: #113f48;
+  color: white;
+}
+.dark:hover {
+  background: #006c63;
+}
+.demo {
+  background: #fff0d6;
+  color: #754500;
+  border-radius: 12px;
+  margin-bottom: 18px;
+  padding: 11px 16px;
+  font-size: 14px;
+}
+#mark {
+  font-weight: 700;
+  font-size: 12px;
+  text-align: center;
+}
+.service-card + .service-card,
+.financial {
+  margin-top: 16px;
+}
+.rates-grid {
+  display: grid;
+  grid-template-columns: 0.85fr 1fr 1fr;
+  gap: 14px;
+  margin: 16px 0;
+}
+.private {
+  background: #f5f7f6;
+  padding: 16px;
+  border-radius: 12px;
+  margin-top: 18px;
+}
+.private .cap {
+  margin-bottom: 12px;
+  color: #49646b;
+}
+.remove {
+  color: #963d22;
+}
+#add {
+  border: 1px dashed var(--teal);
+  width: 100%;
+  color: var(--teal);
+  margin: 16px 0;
+}
+#print {
+  width: 100%;
+  margin-top: 10px;
+  color: var(--teal);
+}
+.item {
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  break-inside: avoid;
+}
+.item h2 {
+  font-size: 21px;
+  line-height: 1.28;
+}
+.item .line {
+  margin: 6px 0 0;
+}
+.item .note {
+  margin: 4px 0;
+}
+#jump {
+  display: none;
+}
+[aria-invalid='true'] {
+  border: 2px solid #ac3a1c;
+}
+#error {
+  font-size: 14px;
+  background: #fff4ee;
+  padding: 12px;
+  display: block;
+  text-align: left;
+  width: 100%;
+}
+#error[hidden] {
+  display: none;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+input[type='date'] {
+  appearance: none;
+  min-width: 0;
+  text-align: left;
+}
+@media screen and (min-width: 801px) and (min-height: 765px) {
+  aside {
+    position: sticky;
+    top: 16px;
+  }
+}
+@media screen and (max-width: 800px) {
+  .rates-grid {
+    gap: 10px 6px;
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  .rates-grid input,
+  .private input {
+    padding: 8px;
+  }
+  .rates-grid label {
+    font-size: 12px;
+  }
+  .private {
+    padding: 12px;
+  }
+  .tools {
+    gap: 6px;
+  }
+  .tools button {
+    padding: 8px;
+    font-size: 12px;
+  }
+  #jump {
+    display: block;
+    margin: 0 0 12px;
+    text-align: center;
+    border-radius: 12px;
+    padding: 12px;
+    background: #093f48;
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+  }
+  .demo {
+    font-size: 13px;
+  }
+}
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  :root,
+  body {
+    background: white;
+  }
+  header,
+  footer,
+  .intro,
+  .editor,
+  #demo,
+  button,
+  #feedback,
+  #fallback,
+  aside > .note,
+  #jump,
+  .sr {
+    display: none !important;
+  }
+  .wrap,
+  .layout,
+  aside,
+  .ticket {
+    display: block;
+    width: 100%;
+    max-width: none;
+    overflow: visible;
+  }
+  .ticket {
+    box-shadow: none;
+    border: 0;
+  }
+  .scene {
+    height: 155px;
+    overflow: hidden;
+    border-radius: 14px;
+    print-color-adjust: exact;
+  }
+  .scene svg {
+    height: 100%;
+    display: block;
+  }
+  .scene .cap {
+    display: none;
+  }
+  .body {
+    padding: 18px 0;
+  }
+  .summary {
+    break-inside: avoid;
+  }
+  .tear:before,
+  .tear:after {
+    display: none;
+  }
+  body.invalid .ticket {
+    display: none;
+  }
+  body.invalid aside > .note {
+    display: none;
+  }
+}

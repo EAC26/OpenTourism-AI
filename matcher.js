@@ -4,23 +4,23 @@
 
   const samples = {
     sail: [
-      'catamarã ilha velejar barco mergulho',
+      'catamarã velejar barco veleiro',
       'barco isla mujeres veleiro',
       'catamarán snorkel isla mujeres velero',
-      'boat trip island sailing catamaran snorkeling',
+      'boat sailing catamaran snorkeling',
     ],
     ruins: [
       'arqueologia pirâmides ruínas maias chichén itzá',
-      'tulum ruinas mayas historia pirámide',
-      'mayan ruins pyramids history archaeology temples',
+      'tulum ruinas mayas pirámide',
+      'mayan ruins pyramids archaeology temples',
     ],
     cave: [
-      'cenote caverna nadar gruta cenotes',
-      'cenotes cuevas agua dulce cenote',
-      'caves cavern freshwater swimming cenote',
+      'cenote caverna gruta cenotes',
+      'cenotes cuevas cueva cenote',
+      'cave caves cavern cenote',
     ],
     ride: [
-      'traslado aeroporto transfer hotel van',
+      'traslado aeroporto transfer translado',
       'transporte aeropuerto traslado camioneta',
       'airport shuttle transfer pickup taxi ride',
     ],
