@@ -7,3 +7,4 @@ private/
 *.bundle
 __pycache__/
 dist/
+opentourism-private-*.json

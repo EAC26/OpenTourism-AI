@@ -1,6 +1,6 @@
 # OpenTourism AI
 
-**Offline itinerary quotes for small tour operators.** Turn a short inquiry into a group estimate covering up to 20 services in Portuguese, Mexican Spanish or English. Review operating costs separately and copy a customer message without sending the inquiry to an external service.
+**Offline quotes and sales tracking for small tour operators.** Turn a short inquiry into a group estimate covering up to 20 services in Portuguese, Mexican Spanish or English. Review operating costs separately and copy a customer message without sending the inquiry to an external service.
 
 [Guia em português](docs/pt-BR.md) · [Guía en español](docs/es-MX.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
 
@@ -16,7 +16,29 @@ Get the **OpenTourism-AI.html** attachment from the [latest release](https://git
 6. Select USD or supply the number of BRL or MXN per USD. Review the remaining amount per service and overall. Negative values are highlighted.
 7. Copy the message or use **Print or save PDF**. The browser controls PDF availability. Disable browser headers and footers to avoid exposing file paths. If copying is blocked, select the message displayed below the buttons.
 
-The copied and printed quote excludes internal costs, commission and inquiry text. Never enter private data into a service name. Avoid sharing full-screen captures. The app does not save a history, confirm bookings, fetch rates or send messages. Refreshing closes your current draft.
+The copied and printed quote excludes internal costs, commission and inquiry text. Never enter private data into a service name. Avoid sharing full-screen captures. The app never contacts suppliers, charges customers, fetches rates or sends messages. Only explicitly saved sales persist. Refreshing discards unsaved work.
+
+## Sales desk · Minhas vendas · Mis ventas
+
+**Português** — Selecione **Começar do zero**, preencha os passeios e escolha **Salvar neste navegador**. Em **Minhas vendas**, pesquise o grupo, filtre retornos e abra uma venda para atualizar o valor acumulado. Confirme cada serviço com o fornecedor antes de imprimir um voucher. Os dados e as cópias são locais e sem criptografia. Exporte uma cópia antes de mudar de arquivo ou dispositivo.
+
+**Español** — Selecciona **Empezar de cero**, captura los tours y pulsa **Guardar en este navegador**. En **Mis ventas** busca el grupo, filtra seguimientos y abre la venta para actualizar el monto acumulado. Verifica cada servicio con el proveedor antes de imprimir el voucher. Los datos y las copias son locales y sin cifrar. Exporta una copia antes de cambiar de archivo o dispositivo.
+
+1. Start fresh and complete a valid quote. Add a group alias, optional next contact date and stage, then select **Save in this browser**. Sample quotes cannot be saved. One saved record represents one entire itinerary. Split partially confirmed groups into separate records.
+2. In **Sales desk**, find a group or service. Follow-ups are sorted by date. The due filter uses the device calendar, includes today and excludes cancellations. No notifications are scheduled. For sent and confirmed records, prepare and edit a local message, then copy it manually. Editing a message does not update its stage.
+3. Enter a **cumulative** USD amount received net of refunds. A second payment of USD 25 after USD 50 means entering USD 75. Received funds require a confirmed or cancelled record. The calculator rejects overpayments. Cancelled balances remain visible separately for review.
+4. Confirm only after independently verifying every service. A date and supplier reference are required for each. Optional times are local to the destination. Print the service voucher from an unchanged saved confirmation. It includes service names, dates, times, party sizes and references. It excludes private aliases, costs, commissions and payment amounts. It is a summary of manual entries and provides no independent proof of booking or payment.
+5. **Export backup** before moving devices, changing files or clearing site data. Import adds only absent IDs. Matching IDs are skipped even if the incoming record is newer. This is a local tool for one operator, with no cloud sync or multi-user locking. Avoid editing simultaneously in different tabs.
+
+| Metric | Basis |
+| --- | --- |
+| Sent quotes | Current sent stage only |
+| Confirmed sales | Total booked value of confirmed records |
+| Received / Outstanding | Cumulative receipts / confirmed value less those receipts |
+| Estimated net | Confirmed value less entered costs and projected commissions, even on unpaid sales |
+| Cancellation review | Positive receipts remaining on cancelled records |
+
+Dashboard totals cover all saved entries regardless of search filters. They are not a bank balance. Each record retains the 20 most recent save summaries. History is editable local data, not an audit trail. Browser storage can be limited, disabled or cleared, particularly for local files. Backups and stored data are **unencrypted**. Use a private device and aliases, never payment credentials, identity documents or raw customer messages.
 
 ## Worked example
 
@@ -60,4 +82,4 @@ Open **dist/OpenTourism-AI.html** to try the standalone version. The build inlin
 
 ## Project status
 
-Version **0.2.0** adds mixed groups, multiple services, optional service dates and customer-only printing. No adoption or usage claims. Current limitations include manual rate entry, no persistent drafts and no automatic verification of child eligibility. See [SECURITY.md](SECURITY.md) before sharing example data.
+Version **0.3.0** adds optional local sales records, tracking, supplier references, reviewable follow-up drafts and printable service vouchers. The application runs offline and makes no adoption claims. See [SECURITY.md](SECURITY.md) for storage limitations and [CONTRIBUTING.md](CONTRIBUTING.md) for test instructions.

@@ -11,6 +11,7 @@ python -m pip install playwright
 python -m playwright install chromium
 node build.js
 python tests/browser.py
+python sales_browser.py
 ```
 
 Set the CHROMIUM environment variable to use another local Chromium executable. The test runs the source and bundled pages at three viewport widths with a simulated clipboard, including a denial case. It rejects HTTP requests and checks that exported quotes omit internal amounts.

@@ -29,7 +29,13 @@
         </select>
       </div>
     </header>
-    <main class="wrap">
+    <nav class="wrap switcher">
+      <button id="editTab" aria-pressed="true" data-t="editTab"></button>
+      <button id="deskTab" aria-pressed="false">
+        <span data-t="deskTab"></span><b id="dueCount" hidden></b>
+      </button>
+    </nav>
+    <main class="wrap" id="editorPage">
       <div class="intro">
         <div>
           <div class="cap" data-t="eyebrow"></div>
@@ -125,6 +131,14 @@
             /></label>
             <p class="note" data-t="feeNote"></p>
             <div class="private">
+              <div class="fields booking">
+                <label
+                  ><span data-t="reference"></span
+                  ><input data-key="reference" maxlength="60" autocomplete="off"
+                /></label>
+                <label><span data-t="time"></span><input data-key="time" type="time" /></label>
+              </div>
+              <p class="note" data-t="voucherFields"></p>
               <div class="cap" data-t="internal"></div>
               <div class="fields">
                 <label
@@ -185,13 +199,84 @@
             </div>
           </article>
           <p class="note center" data-t="privacy"></p>
+          <section id="sale" class="card" hidden>
+            <h2 data-t="track"></h2>
+            <div class="fields">
+              <label class="wide"
+                ><span data-t="alias"></span><input id="alias" maxlength="48" autocomplete="off"
+              /></label>
+              <label
+                ><span data-t="stage"></span
+                ><select id="stage">
+                  <option value="draft" data-t="draft"></option>
+                  <option value="sent" data-t="sent"></option>
+                  <option value="confirmed" data-t="confirmed"></option>
+                  <option value="cancelled" data-t="cancelled"></option></select
+              ></label>
+              <label><span data-t="follow"></span><input id="follow" type="date" /></label>
+              <label class="wide"
+                ><span data-t="paid"></span><input id="paid" inputmode="decimal" value="0"
+              /></label>
+            </div>
+            <p class="note" data-t="confirmRule"></p>
+            <div class="line" id="leftRow" hidden>
+              <span data-t="remaining"></span><b id="left"></b>
+            </div>
+            <p class="note" data-t="local"></p>
+            <button class="primary" id="save" data-t="save"></button>
+            <button id="voucher" hidden data-t="voucher"></button>
+            <p role="status" class="note" id="saleMessage"></p>
+            <details id="events" hidden>
+              <summary data-t="history"></summary>
+              <div id="log"></div>
+            </details>
+          </section>
         </aside>
       </div>
     </main>
 
-    <footer class="wrap">OpenTourism AI &nbsp; / &nbsp; v0.2.0 &nbsp; · &nbsp; MIT</footer>
+    <section class="wrap" id="desk" hidden>
+      <div class="intro">
+        <div>
+          <div class="cap" data-t="internal"></div>
+          <h1 data-t="deskTab"></h1>
+        </div>
+        <div class="tools">
+          <button id="exportData" data-t="exportData"></button>
+          <button id="importData" data-t="importData"></button
+          ><input id="restoreFile" type="file" accept=".json,application/json" hidden />
+        </div>
+      </div>
+      <div id="metrics"></div>
+      <p id="refund" class="demo" hidden></p>
+      <p id="deskMessage" role="status"></p>
+      <div class="card pipeline">
+        <div class="filters">
+          <label
+            ><span data-t="search"></span><input id="search" type="search" autocomplete="off"
+          /></label>
+          <label
+            ><span data-t="stage"></span
+            ><select id="filter">
+              <option value="all" data-t="all"></option>
+              <option value="due" data-t="due"></option>
+              <option value="draft" data-t="draft"></option>
+              <option value="sent" data-t="sent"></option>
+              <option value="confirmed" data-t="confirmed"></option>
+              <option value="cancelled" data-t="cancelled"></option></select
+          ></label>
+        </div>
+        <div id="records"></div>
+      </div>
+      <p class="note" data-t="scope"></p>
+      <p class="note" data-t="local"></p>
+    </section>
+    <section id="slip" hidden></section>
+    <footer class="wrap">OpenTourism AI &nbsp; / &nbsp; v0.3.0 &nbsp; · &nbsp; MIT</footer>
     <script src="quote.js"></script>
     <script src="matcher.js"></script>
+    <script src="ledger.js"></script>
     <script src="app.js"></script>
+    <script src="sales.js"></script>
   </body>
 </html>

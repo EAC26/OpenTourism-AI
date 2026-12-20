@@ -1,6 +1,6 @@
 {
   "name": "opentourism-ai",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Offline multilingual tour quotes and local inquiry classification",
   "license": "MIT",

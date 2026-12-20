@@ -276,6 +276,8 @@ function servicePreview(item, line, i) {
   return [item.service, party.textContent, t('details') + ' ' + (i + 1) + ' · ' + usd(line.total)];
 }
 function render() {
+  resetResult();
+  document.querySelector('[data-t=terms]').textContent = '';
   currentMessage = '';
   document.body.classList.add('invalid');
   el('copy').disabled = el('print').disabled = true;
@@ -326,10 +328,13 @@ function render() {
     t('total') + ' · ' + usd(q.total),
   );
   if (currency !== 'USD') message.push(el('converted').textContent);
-  message.push('', t('terms'));
+  const terms = customerTerms();
+  document.querySelector('[data-t=terms]').textContent = terms;
+  message.push('', terms);
   currentMessage = message.join('\n');
   document.body.classList.remove('invalid');
   el('copy').disabled = el('print').disabled = false;
+  salePreview();
 }
 function translate() {
   document.documentElement.lang = locale();
@@ -342,6 +347,7 @@ function translate() {
 }
 function start(example) {
   if (dirty && !confirm(t('confirm'))) return;
+  resetSale();
   demo = example;
   dirty = false;
   serial = 0;
@@ -379,6 +385,7 @@ el('rate').oninput = () => {
   render();
 };
 el('print').onclick = () => {
+  clearSlip();
   if (currentMessage) window.print();
 };
 el('copy').onclick = async () => {
@@ -395,4 +402,3 @@ el('copy').onclick = async () => {
     el('fallback').select();
   }
 };
-start(true);
