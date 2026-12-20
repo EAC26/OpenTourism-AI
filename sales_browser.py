@@ -21,7 +21,36 @@ def exercise(b, file, language, width):
     page.goto(file.as_uri())
     page.select_option("#lang", language)
     assert page.is_hidden("#sale")
+    page.fill("#floor", "20")
+    page.fill("#cap", "20")
+    page.click("#simulate")
+    decimal = "," if language == "pt-BR" else "."
+    assert f"19{decimal}44%" in page.inner_text("#scenario")
+    assert f"208{decimal}34" in page.inner_text("#scenario")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert "231" in page.inner_text("#total")
+    page.click("#copy")
+    assert "208" not in page.evaluate("window.copied")
+    page.emulate_media(media="print")
+    assert not page.is_visible("#scenario")
+    page.emulate_media(media="screen")
+    page.fill("#cap", "0")
+    assert page.is_hidden("#useOffer") and page.is_disabled("#copy")
+    assert page.is_disabled("#print") and page.inner_text("#error")
+    page.click("#simulate")
+    page.click("#useOffer")
+    assert page.input_value("#discount") == "0"
+    assert page.is_enabled("#copy") and "255" in page.inner_text("#total")
+    page.fill("#cap", "20")
+    page.click("#simulate")
+    page.click("#useOffer")
+    assert f"208{decimal}34" in page.inner_text("#total")
+    page.fill("#cost", "1000")
+    page.click("#simulate")
+    assert page.is_hidden("#useOffer") and page.inner_text("#scenario")
     page.click("#fresh")
+    assert page.input_value("#cap") == ""
+    page.fill("#cap", "12.75")
     page.click(".ask summary")
     page.fill("#request", "PRIVATE-INQUIRY")
     for field, val in {
@@ -43,7 +72,7 @@ def exercise(b, file, language, width):
     assert page.is_visible("#voucher"), page.inner_text("#saleMessage")
     page.click("#copy")
     copied = page.evaluate("window.copied")
-    assert "AG-77" not in copied.upper()
+    assert "AG-77" not in copied.upper() and "12.75" not in copied
     assert "Lagoon" in copied and "250" in copied and "voucher" in copied.lower()
     assert not any(s in copied for s in ("REF239", "Z23", "PRIVATE", "111", "10:15"))
     page.emulate_media(media="print")
@@ -86,6 +115,7 @@ def exercise(b, file, language, width):
     backup = info.value.path().read_bytes()
     assert b"PRIVATE" not in backup and len(json.loads(backup)["records"]) == 1
     page.click(".view")
+    assert page.input_value("#cap") == "12.75"
     assert page.input_value("#seller")=="AG-77" and page.input_value("#floor")=="60"
     assert page.input_value("#price") == "125" and page.input_value("#time") == "10:15"
     page.fill("#paid", "250.01")
@@ -111,6 +141,7 @@ def exercise(b, file, language, width):
     if os.getenv("QA_DIR"):
         page.screenshot(path=str(Path(os.environ["QA_DIR"]) / f"sales-{width}.png"), full_page=True)
     page.click(".view")
+    assert page.input_value("#cap") == "12.75"
     assert page.input_value("#seller")=="AG-77" and page.input_value("#floor")=="60"
     assert page.input_value("#paid") == "50,25" and page.is_visible("#voucher")
     assert not errors, errors

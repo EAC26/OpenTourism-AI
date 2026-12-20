@@ -49,7 +49,10 @@
     const follow = date(data.follow);
     check(Array.isArray(data.items) && data.items.length >= 1 && data.items.length <= 20);
     const items = data.items.map((item) => {
-      const row = { floor: text(item.floor === undefined ? '0' : item.floor, 16) };
+      const row = {
+        cap: text(item.cap === undefined ? '' : item.cap, 16),
+        floor: text(item.floor === undefined ? '0' : item.floor, 16),
+      };
       for (const k of keys)
         row[k] = text(item[k], k === 'service' ? 80 : k === 'reference' ? 60 : 16);
       check(row.service, 'badQuote');

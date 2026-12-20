@@ -780,3 +780,32 @@ input[type='date'] {
   color: #a43221;
   font-weight: 700;
 }
+.negotiation {
+  border-top: 1px solid #cddcd7;
+  margin-top: 16px;
+  padding-top: 14px;
+}
+.negotiation button {
+  width: 100%;
+  color: var(--teal);
+}
+.negotiation [data-key='useOffer'] {
+  background: var(--teal);
+  color: white;
+}
+[data-key='scenario']:not(:empty) {
+  padding: 12px;
+  margin: 12px 0;
+  background: white;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+[data-key='scenario'] .line {
+  flex-wrap: wrap;
+  gap: 3px;
+  font-size: 14px;
+}
+[data-key='scenario'] .line:first-child {
+  color: var(--teal);
+  font-weight: 700;
+}

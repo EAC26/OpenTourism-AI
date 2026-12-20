@@ -40,6 +40,19 @@ The copied and printed quote excludes internal costs, commission and inquiry tex
 
 Dashboard totals cover all saved entries regardless of search filters. They are not a bank balance. Each record retains the 20 most recent save summaries. History is editable local data, not an audit trail. Browser storage can be limited, disabled or cleared, particularly for local files. Backups and stored data are **unencrypted**. Use a private device and aliases, never payment credentials, identity documents or raw customer messages.
 
+## Discount simulator · v0.5.0
+
+**Português** — Em cada passeio, preencha a margem mínima e o campo **Desconto autorizado até (%)**. Toque em **Simular desconto máximo** para comparar o preço e o saldo. Só **Aplicar à cotação** muda a oferta. Confirme as condições do fornecedor antes de enviar.
+
+**Español** — En cada tour, indica el margen mínimo y el **Descuento autorizado hasta (%)**. Pulsa **Simular descuento máximo** para comparar el precio y el saldo. Solo **Aplicar a la cotización** cambia la oferta. Verifica las condiciones con el proveedor antes de enviarla.
+
+**English** — Enter the minimum margin and authorized cap per tour, then select **Preview maximum discount**. Review the proposed customer total, savings and net amount. **Apply to quote** edits only that service. It does not save, send or charge anything.
+
+- Leave the cap blank for manual quoting with no cap check or simulation. Existing records start blank. Enter zero to disallow discounts. A discount above a specified cap blocks quote output and saving until corrected. Saving below the margin target still allows a manual override.
+- A cap is an operator entry, not a supplier authorization or a permission system. Anyone editing the quote can change it. Use only for continuous percentage discounts with a fixed commission rate. Verify tiers, package rules and payment conditions separately. Backups contain the internal cap. Earlier versions may discard it.
+- The engine checks rates in steps of 0.01 percentage point from the cap down, with a maximum of 10,001 candidates per explicit simulation. For each positive total it rounds the discount and commission to cents before testing the exact target. Rounding can make adjacent results alternate between pass and fail. Fees are never discounted. If no cent can be saved the tool suggests 0% when feasible.
+- In the example below set the margin and cap to 20%. At 19.44% off, the customer pays USD 208.34 and USD 41.67 remains. At 19.45%, USD 41.65 remains against a minimum of USD 41.67. No changed price appears on the customer quote until applied.
+
 ## Worked example
 
 | Line | Calculation | USD |
@@ -82,7 +95,7 @@ Open **dist/OpenTourism-AI.html** to try the standalone version. The build inlin
 
 ## Project status
 
-Version **0.4.0** includes optional local sales records, tracking, supplier references, reviewable follow-up drafts and printable service vouchers. The application runs offline and makes no adoption claims. See [SECURITY.md](SECURITY.md) for storage limitations and [CONTRIBUTING.md](CONTRIBUTING.md) for test instructions.
+Version **0.5.0** includes optional local sales records, tracking, supplier references, reviewable follow-up drafts and printable service vouchers. The application runs offline and makes no adoption claims. See [SECURITY.md](SECURITY.md) for storage limitations and [CONTRIBUTING.md](CONTRIBUTING.md) for test instructions.
 
 ### Seller review in 0.4.0
 

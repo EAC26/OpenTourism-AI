@@ -2,6 +2,49 @@
 
 // Columns follow the same order as the language menu.
 const strings = {
+  limitLabel: [
+    'Desconto autorizado até (%)',
+    'Descuento autorizado hasta (%)',
+    'Authorized discount cap (%)',
+  ],
+  limitHelp: [
+    'Opcional. Deixe em branco para manter o cálculo manual. Use 0 para proibir descontos. A simulação usa a comissão informada.',
+    'Opcional. Deja en blanco para calcular manualmente. Usa 0 para impedir descuentos. La simulación usa la comisión capturada.',
+    'Optional. Leave blank for manual pricing. Enter 0 to prevent discounts. Simulation assumes the entered commission rate.',
+  ],
+  simulate: ['Simular desconto máximo', 'Simular descuento máximo', 'Preview maximum discount'],
+  useOffer: ['Aplicar à cotação', 'Aplicar a la cotización', 'Apply to quote'],
+  overCap: [
+    'Desconto acima do limite informado. Reduza o desconto.',
+    'El descuento supera el límite indicado. Reduce el descuento.',
+    'Discount exceeds the entered cap. Reduce the discount.',
+  ],
+  needCap: [
+    'Informe o limite autorizado de 0 a 100%.',
+    'Indica el límite autorizado del 0 al 100%.',
+    'Enter the authorized cap from 0 to 100%.',
+  ],
+  unviable: [
+    'Nenhum desconto atende à margem. Revise o custo, a comissão e a tarifa.',
+    'Ningún descuento cumple con el margen. Revisa el costo, la comisión y la tarifa.',
+    'No discount meets the target. Review cost, commission and price.',
+  ],
+  feesOnly: [
+    'Apenas taxas. Não há base para desconto.',
+    'Solo hay cargos sin descuento.',
+    'Fees only. There is no discountable base.',
+  ],
+  maximum: ['Desconto máximo', 'Descuento máximo', 'Maximum discount'],
+  offerTotal: [
+    'Cliente paga pelo passeio',
+    'Cliente paga por el tour',
+    'Customer pays for this tour',
+  ],
+  checkTour: [
+    'Revise os valores deste passeio.',
+    'Revisa los importes de este tour.',
+    'Review the amounts for this tour.',
+  ],
   demo: [
     'Modo de exemplo. Para usar suas tarifas sem a marca de simulação, toque em Começar do zero.',
     'Modo de ejemplo. Para usar tus tarifas sin la marca de simulación, pulsa Empezar de cero.',
@@ -166,6 +209,52 @@ function clearSuggestion(card) {
   input(card, 'suggestion').textContent = '';
   input(card, 'apply').hidden = true;
 }
+function clearScenario(card) {
+  input(card, 'scenario').replaceChildren();
+  const use = input(card, 'useOffer');
+  use.hidden = true;
+  use.onclick = null;
+}
+function simulateTour(card) {
+  clearScenario(card);
+  const area = input(card, 'scenario');
+  const item = fields(card, cards().indexOf(card));
+  let result;
+  try {
+    result = TourQuote.simulate(item);
+  } catch (e) {
+    if (!(e instanceof RangeError)) throw e;
+    area.textContent = t(e.field === 'cap' ? 'needCap' : 'checkTour');
+    input(card, e.field).focus();
+    return;
+  }
+  if (result.status !== 'ok') {
+    area.textContent = t(result.status);
+    return;
+  }
+  const rate = Number(result.bps) / 100;
+  const display = rate.toLocaleString(locale(), { maximumFractionDigits: 2 });
+  for (const [key, amount] of [
+    ['maximum', display + '%'],
+    ['offerTotal', usd(result.total)],
+    ['saved', usd(result.savings)],
+    ['net', usd(result.balance)],
+  ]) {
+    const row = element(area, 'div', '', 'line');
+    element(row, 'span', t(key));
+    element(row, 'b', amount);
+  }
+  const use = input(card, 'useOffer');
+  use.hidden =
+    Number(item.discount.replace(',', '.')) === rate &&
+    /^\d{1,9}([.,]\d{1,2})?$/.test(item.discount);
+  use.onclick = () => {
+    const field = input(card, 'discount');
+    field.value = display;
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    field.focus();
+  };
+}
 function addService(sample = false) {
   const card = el('serviceTemplate').content.firstElementChild.cloneNode(true);
   const suffix = serial++ ? '-' + serial : '';
@@ -184,6 +273,7 @@ function addService(sample = false) {
     }))
       input(card, key).value = val;
   }
+  input(card, 'simulate').onclick = () => simulateTour(card);
   input(card, 'service').oninput = () => delete card.dataset.auto;
   input(card, 'request').oninput = () => clearSuggestion(card);
   input(card, 'detect').onclick = () => {
@@ -230,7 +320,8 @@ function fields(card, index) {
   return item;
 }
 function showProblem(error) {
-  const { index, field } = error;
+  const { index } = error;
+  const field = error.field === 'overCap' ? 'discount' : error.field;
   const target = field === 'rate' ? el('rate') : input(cards()[index], field);
   target.setAttribute('aria-invalid', 'true');
   const hint =
@@ -240,13 +331,14 @@ function showProblem(error) {
         ? 'rateHint'
         : ['people', 'children'].includes(field)
           ? 'countHint'
-          : ['discount', 'commission', 'floor'].includes(field)
+          : ['discount', 'commission', 'floor', 'cap'].includes(field)
             ? 'percentHint'
             : 'moneyHint';
   const name =
     target.getAttribute('aria-label') || target.closest('label').querySelector('span').textContent;
   const prefix = field === 'rate' ? '' : t('details') + ' ' + (index + 1) + ' · ';
-  el('error').textContent = t('review') + ' → ' + prefix + name + '. ' + t(hint);
+  el('error').textContent =
+    t('review') + ' → ' + prefix + name + '. ' + t(error.field === 'overCap' ? 'overCap' : hint);
   el('error').hidden = false;
   el('error').onclick = () => {
     target.focus();
@@ -292,6 +384,7 @@ function render() {
   el('add').disabled = cards().length >= 20;
   document.querySelectorAll('[aria-invalid]').forEach((n) => n.removeAttribute('aria-invalid'));
   document.querySelectorAll('.negative').forEach((n) => n.classList.remove('negative'));
+  cards().forEach(clearScenario);
   amounts.forEach((key) => (el(key).textContent = '—'));
   cards().forEach((card) => (input(card, 'net').textContent = '—'));
   cards().forEach((card) => (input(card, 'gap').textContent = ''));

@@ -154,6 +154,16 @@
               /></label>
               <p class="note" data-key="gap" role="status"></p>
               <div class="line"><span data-t="net"></span><b data-key="net"></b></div>
+              <div class="negotiation">
+                <label
+                  ><span data-t="limitLabel"></span
+                  ><input data-key="cap" inputmode="decimal" maxlength="16"
+                /></label>
+                <p class="note" data-t="limitHelp"></p>
+                <button type="button" data-key="simulate" data-t="simulate"></button>
+                <div data-key="scenario" role="status"></div>
+                <button type="button" data-key="useOffer" data-t="useOffer" hidden></button>
+              </div>
             </div>
           </section>
         </template>
@@ -284,7 +294,7 @@
       <p class="note" data-t="local"></p>
     </section>
     <section id="slip" hidden></section>
-    <footer class="wrap">OpenTourism AI &nbsp; / &nbsp; v0.4.0 &nbsp; · &nbsp; MIT</footer>
+    <footer class="wrap">OpenTourism AI &nbsp; / &nbsp; v0.5.0 &nbsp; · &nbsp; MIT</footer>
     <script src="quote.js"></script>
     <script src="matcher.js"></script>
     <script src="ledger.js"></script>

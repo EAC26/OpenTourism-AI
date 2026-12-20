@@ -39,12 +39,36 @@
     const part = (qty, key) => (qty ? qty * money(item[key], key) : 0n);
     const base = part(adults, 'price') + part(children, 'childPrice');
     const fees = part(adults, 'fee') + part(children, 'childFee');
-    const savings = round(base * percent(item.discount, 'discount'));
+    const discount = percent(item.discount, 'discount');
+    if (item.cap !== undefined && item.cap !== '' && discount > percent(item.cap, 'cap'))
+      invalid('overCap');
+    const savings = round(base * discount);
     const total = base - savings + fees;
     if (!total) invalid(adults ? 'price' : 'childPrice');
     const payout = round(total * percent(item.commission, 'commission'));
     const balance = total - money(item.cost, 'cost') - payout;
     return { base, savings, fees, total, payout, balance };
+  }
+  // The exact margin test can flip at adjacent cent values after rounding.
+  // Scan the permitted grid from the top, only on explicit request.
+  function simulate(item) {
+    const limit = percent(item.cap, 'cap');
+    const { base, fees } = service({ ...item, discount: '0' });
+    if (!base) return { status: 'feesOnly' };
+    const floor = percent(item.floor === undefined ? '0' : item.floor, 'floor');
+    const commission = percent(item.commission, 'commission');
+    const cost = money(item.cost, 'cost');
+    for (let bps = limit; bps >= 0n; bps--) {
+      const savings = round(base * bps);
+      const total = base - savings + fees;
+      if (!total) continue;
+      const balance = total - cost - round(total * commission);
+      if (balance * 10000n >= total * floor) {
+        // Never suggest a nominal discount that saves zero cents.
+        return { status: 'ok', bps: savings ? bps : 0n, savings, total, balance };
+      }
+    }
+    return { status: 'unviable' };
   }
   // Compatibility with v0.1 single-service clients.
   function calculate(item) {
@@ -77,7 +101,7 @@
       String(absolute % 100n).padStart(2, '0')
     );
   }
-  const api = { calculate, itinerary, format, shortfall };
+  const api = { calculate, itinerary, format, shortfall, simulate };
   if (typeof module !== 'undefined') module.exports = api;
   else root.TourQuote = api;
 })(globalThis);
