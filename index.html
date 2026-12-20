@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>OpenTourism AI · Quote studio</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+            <rect width="36" height="36" rx="11" fill="#064c50" />
+            <circle cx="22" cy="12" r="5" fill="#ffbd64" />
+            <path
+              d="M5 21Q11 14 18 21T31 21M5 26Q11 19 18 26T31 26"
+              fill="none"
+              stroke="#9df1d8"
+              stroke-width="2.5"
+            /></svg
+          >OpenTourism <span>AI</span>
+        </div>
+        <select id="lang" aria-label="Idioma / Language">
+          <option value="pt-BR">Português</option>
+          <option value="es-MX">Español</option>
+          <option value="en-US">English</option>
+        </select>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="intro">
+        <div>
+          <div class="cap" data-t="eyebrow"></div>
+          <h1 data-t="title"></h1>
+        </div>
+        <button type="button" id="reset" data-t="reset"></button>
+      </div>
+      <div class="layout">
+        <section class="card editor">
+          <h2 data-t="details"></h2>
+          <details>
+            <summary data-t="match"></summary>
+            <p class="note" data-t="explain"></p>
+            <input id="request" maxlength="280" data-label="match" autocomplete="off" />
+            <button id="detect" data-t="suggest"></button>
+            <p id="suggestion" role="status"></p>
+            <button hidden id="apply" data-t="apply"></button>
+          </details>
+          <div class="fields">
+            <label class="wide"
+              ><span data-t="service"></span><input id="service" maxlength="80" autocomplete="off"
+            /></label>
+            <label
+              ><span data-t="people"></span
+              ><input id="people" inputmode="numeric" maxlength="3" value="3"
+            /></label>
+            <label
+              ><span data-t="price"></span><input id="price" inputmode="decimal" value="80"
+            /></label>
+            <label
+              ><span data-t="fee"></span><input id="fee" inputmode="decimal" value="5"
+            /></label>
+            <label
+              ><span data-t="discount"></span><input id="discount" inputmode="decimal" value="10"
+            /></label>
+            <label
+              ><span data-t="currency"></span
+              ><select id="currency">
+                <option>BRL</option>
+                <option>MXN</option>
+                <option>USD</option>
+              </select></label
+            >
+            <label
+              ><span id="rateText"></span><input id="rate" inputmode="decimal" value="5.25"
+            /></label>
+          </div>
+          <p class="note" data-t="rates"></p>
+          <hr />
+          <h2 data-t="internal"></h2>
+          <div class="fields">
+            <label
+              ><span data-t="cost"></span><input id="cost" inputmode="decimal" value="150"
+            /></label>
+            <label
+              ><span data-t="commission"></span
+              ><input id="commission" inputmode="decimal" value="8"
+            /></label>
+          </div>
+          <div class="line"><span data-t="payout"></span><b id="payout"></b></div>
+          <div class="line"><span data-t="balance"></span><b id="balance"></b></div>
+          <p class="note" data-t="basis"></p>
+        </section>
+        <aside>
+          <article class="ticket">
+            <div class="scene">
+              <svg viewBox="0 0 440 135" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+                <rect width="440" height="135" fill="#123f49" />
+                <circle cx="346" cy="65" r="38" fill="#ffc375" />
+                <path
+                  d="M0 79L47 61L77 66L112 54L173 75L202 72L241 84L440 88V135H0"
+                  fill="#20656a"
+                />
+                <path d="M0 83Q130 79 255 86T440 81V135H0" fill="#219794" />
+                <path
+                  d="M311 92h65m-53 6h45m-29 6h33m-30 7h16"
+                  stroke="#ffdb8a"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                />
+                <path d="M260 43L232 89L260 86Z M264 59L279 86H264Z" fill="#f7f6dc" />
+                <path d="M225 91h59l-8 6h-43Z" fill="#0b3841" />
+                <path d="M0 98Q79 91 162 108T315 119T440 110V136H0" fill="#6dd2bd" />
+                <path d="M0 128Q99 113 170 123T327 128T440 119V136H0" fill="#a4ead3" />
+              </svg>
+              <div class="cap" data-t="preview"></div>
+            </div>
+            <div class="body">
+              <h2 id="tour"></h2>
+              <p id="party"></p>
+              <div class="line"><span data-t="base"></span><b id="base"></b></div>
+              <div class="line"><span data-t="saved"></span><b id="savings"></b></div>
+              <div class="line"><span data-t="fees"></span><b id="fees"></b></div>
+              <div class="tear"></div>
+              <div class="cap" data-t="total"></div>
+              <strong id="total" aria-live="polite"></strong>
+              <div id="converted"></div>
+              <p class="note" data-t="terms"></p>
+              <p id="error" role="alert" hidden></p>
+              <button class="primary" id="copy" data-t="copy"></button>
+              <p class="note" role="status" id="feedback"></p>
+              <textarea id="fallback" data-label="preview" readonly hidden rows="9"></textarea>
+            </div>
+          </article>
+          <p class="note center" data-t="privacy"></p>
+        </aside>
+      </div>
+    </main>
+    <footer class="wrap">OpenTourism AI &nbsp; / &nbsp; v0.1.0 &nbsp; · &nbsp; MIT</footer>
+    <script src="quote.js"></script>
+    <script src="matcher.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

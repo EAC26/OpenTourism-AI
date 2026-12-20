@@ -1,0 +1,9 @@
+.env*
+.DS_Store
+node_modules/
+private/
+*.log
+*.zip
+*.bundle
+__pycache__/
+dist/
