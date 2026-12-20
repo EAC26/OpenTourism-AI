@@ -27,7 +27,12 @@
     if (fx === 0n) invalid('rate');
     return round(cents * fx);
   }
+  function shortfall(line, floor = '0') {
+    const target = (line.total * percent(floor, 'floor') + 9999n) / 10000n;
+    return target > line.balance ? target - line.balance : 0n;
+  }
   function service(item) {
+    percent(item.floor === undefined ? '0' : item.floor, 'floor');
     const adults = count(item.people, 'people');
     const children = count(item.children === undefined ? 0 : item.children, 'children');
     if (adults + children < 1n || adults + children > 999n) invalid('people');
@@ -72,7 +77,7 @@
       String(absolute % 100n).padStart(2, '0')
     );
   }
-  const api = { calculate, itinerary, format };
+  const api = { calculate, itinerary, format, shortfall };
   if (typeof module !== 'undefined') module.exports = api;
   else root.TourQuote = api;
 })(globalThis);

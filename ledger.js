@@ -38,6 +38,8 @@
     return BigInt(whole) * 100n + BigInt(part.padEnd(2, '0'));
   }
   function normalized(data) {
+    const seller = text(data.seller === undefined ? '' : data.seller, 16);
+    check(/^[a-zA-Z0-9_-]*$/.test(seller), 'badSeller');
     const alias = text(data.alias, 48);
     check(alias, 'needAlias');
     const { stage, currency } = data;
@@ -47,7 +49,7 @@
     const follow = date(data.follow);
     check(Array.isArray(data.items) && data.items.length >= 1 && data.items.length <= 20);
     const items = data.items.map((item) => {
-      const row = {};
+      const row = { floor: text(item.floor === undefined ? '0' : item.floor, 16) };
       for (const k of keys)
         row[k] = text(item[k], k === 'service' ? 80 : k === 'reference' ? 60 : 16);
       check(row.service, 'badQuote');
@@ -61,7 +63,7 @@
     const amount = cents(paid);
     check(amount <= q.total, 'overpaid');
     check(!amount || stage === 'confirmed' || stage === 'cancelled', 'badStage');
-    return { alias, stage, currency, rate, follow, paid, items };
+    return { alias, seller: seller.toUpperCase(), stage, currency, rate, follow, paid, items };
   }
   function inspect(r) {
     const q = prices.itinerary(r.items, r.rate);
@@ -148,7 +150,51 @@
     store.setItem(key, raw);
     return raw;
   }
-  const api = { normalized, inspect, metrics, record, decode, encode, merge, persist, due, stages };
+  function below(r) {
+    return prices
+      .itinerary(r.items, r.rate)
+      .lines.some((line, i) => prices.shortfall(line, r.items[i].floor) > 0n);
+  }
+  function team(records) {
+    const groups = new Map();
+    for (const r of records) {
+      if (!['sent', 'confirmed'].includes(r.stage)) continue;
+      const seller = r.seller || '';
+      if (!groups.has(seller))
+        groups.set(seller, {
+          seller,
+          active: 0,
+          won: 0,
+          sold: 0n,
+          net: 0n,
+          settled: 0n,
+          pending: 0n,
+        });
+      const row = groups.get(seller);
+      row.active++;
+      if (r.stage === 'sent') continue;
+      const q = prices.itinerary(r.items, r.rate);
+      row.won++;
+      row.sold += q.total;
+      row.net += q.balance;
+      row[cents(r.paid) === q.total ? 'settled' : 'pending'] += q.payout;
+    }
+    return [...groups.values()].sort((a, b) => a.seller.localeCompare(b.seller));
+  }
+  const api = {
+    team,
+    below,
+    normalized,
+    inspect,
+    metrics,
+    record,
+    decode,
+    encode,
+    merge,
+    persist,
+    due,
+    stages,
+  };
   if (typeof module !== 'undefined') module.exports = api;
   else root.Ledger = api;
 })(globalThis);

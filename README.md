@@ -82,4 +82,12 @@ Open **dist/OpenTourism-AI.html** to try the standalone version. The build inlin
 
 ## Project status
 
-Version **0.3.0** adds optional local sales records, tracking, supplier references, reviewable follow-up drafts and printable service vouchers. The application runs offline and makes no adoption claims. See [SECURITY.md](SECURITY.md) for storage limitations and [CONTRIBUTING.md](CONTRIBUTING.md) for test instructions.
+Version **0.4.0** includes optional local sales records, tracking, supplier references, reviewable follow-up drafts and printable service vouchers. The application runs offline and makes no adoption claims. See [SECURITY.md](SECURITY.md) for storage limitations and [CONTRIBUTING.md](CONTRIBUTING.md) for test instructions.
+
+### Seller review in 0.4.0
+
+1. Export your existing JSON backup before switching browser or HTML file. Import it in the sales desk. Earlier records default to an empty seller code and a 0% target. Older versions may discard the new fields.
+2. Set an optional seller code per group (up to 16 letters A–Z, digits, hyphens or underscores). Set each service's target margin and commission manually. The target is stored with that quote, not across the catalog.
+3. The margin uses the service total after discount including fees, less group costs and rounded commission, divided by the total. The display truncates to two decimal places. A shortfall is the extra **net** needed at today's total, not a recommended price increase. Saving below target as sent or confirmed requires acknowledgement. Copying and printing remain available.
+4. Expand seller performance in the sales desk. The share confirmed is a snapshot of confirmed divided by sent plus confirmed across all records, independent of search. It is not a historical win rate. Estimated commissions on confirmed bookings move from pending to fully collected only when the entire group balance reaches zero. No money moves. A cancellation removes the booking from seller totals. Review funds separately.
+5. Search by seller code to inspect individual records. Sent quotes without follow-up dates have a reminder. Codes and margins stay out of customer messages and vouchers but are included in unencrypted local backups.

@@ -1,5 +1,39 @@
 'use strict';
 Object.assign(strings, {
+  seller: [
+    'Código do vendedor (opcional)',
+    'Código de vendedor (opcional)',
+    'Seller code (optional)',
+  ],
+  badSeller: [
+    'Use letras A–Z, números, - ou _.',
+    'Usa letras A–Z, números, - o _.',
+    'Use A–Z, digits, - or _.',
+  ],
+  floor: ['Margem mínima (%)', 'Margen mínimo (%)', 'Minimum margin (%)'],
+  margin: ['Margem', 'Margen', 'Margin'],
+  gap: [
+    'Falta no saldo para atingir a meta',
+    'Falta en el saldo para alcanzar la meta',
+    'Net shortfall to target',
+  ],
+  within: ['Meta atingida', 'Meta alcanzada', 'Target met'],
+  reviewMargin: ['Margem abaixo da meta', 'Margen por debajo de la meta', 'Below margin target'],
+  override: [
+    'Há passeio abaixo da margem mínima. Salvar mesmo assim?',
+    'Hay un tour por debajo del margen mínimo. ¿Guardar de todos modos?',
+    'A tour is below its margin target. Save anyway?',
+  ],
+  bySeller: ['Desempenho por vendedor', 'Desempeño por vendedor', 'Seller performance'],
+  ratio: [
+    'Confirmadas ÷ (enviadas + confirmadas) de toda a carteira. Comissões estimadas conforme o pagamento do cliente. Nenhum repasse automático.',
+    'Confirmadas ÷ (enviadas + confirmadas) de toda la cartera. Comisiones estimadas según el pago del cliente. Sin transferencias automáticas.',
+    'Confirmed ÷ (sent + confirmed) across all records. Estimated commissions by customer payment status. No automatic payouts.',
+  ],
+  noSeller: ['Sem código', 'Sin código', 'Unassigned'],
+  settled: ['Comissão · quitadas', 'Comisión · liquidadas', 'Commission · fully collected'],
+  pending: ['Comissão · em aberto', 'Comisión · por cobrar', 'Commission · not fully collected'],
+  scheduleNext: ['Agendar retorno', 'Programar seguimiento', 'Schedule follow-up'],
   confirmedSummary: [
     'Resumo dos valores. Consulte o voucher para conferir a referência e os horários.',
     'Resumen de importes. Consulta el voucher para verificar el folio y los horarios.',
@@ -140,7 +174,7 @@ Object.assign(strings, {
   ],
   due: ['Retornos pendentes', 'Seguimientos pendientes', 'Follow-ups due'],
   all: ['Todas', 'Todas', 'All'],
-  search: ['Buscar grupo ou passeio', 'Buscar grupo o tour', 'Find group or tour'],
+  search: ['Grupo, passeio ou vendedor', 'Grupo, tour o vendedor', 'Group, tour or seller'],
   exportData: ['Exportar cópia', 'Exportar copia', 'Export backup'],
   importData: ['Importar cópia', 'Importar copia', 'Import backup'],
   askExport: [
@@ -210,6 +244,7 @@ function commit(next) {
 }
 function current() {
   return {
+    seller: el('seller').value.trim(),
     alias: el('alias').value.trim(),
     stage: el('stage').value,
     paid: el('paid').value.trim(),
@@ -221,7 +256,13 @@ function current() {
 }
 function resetSale() {
   active = null;
-  for (const [k, v] of Object.entries({ alias: '', stage: 'draft', paid: '0', follow: '' }))
+  for (const [k, v] of Object.entries({
+    seller: '',
+    alias: '',
+    stage: 'draft',
+    paid: '0',
+    follow: '',
+  }))
     el(k).value = v;
 }
 function inSync() {
@@ -292,6 +333,8 @@ function saveRecord() {
     if (active && !inSync()) throw new RangeError('stale');
     const id = active?.id || crypto.randomUUID();
     const r = Ledger.record(current(), id, active?.history);
+    if (['sent', 'confirmed'].includes(r.stage) && Ledger.below(r) && !confirm(t('override')))
+      return;
     if (r.stage === 'confirmed' && !confirm(t('confirmBooking'))) return;
     commit([r, ...records.filter((old) => old.id !== r.id)]);
     active = r;
@@ -326,7 +369,7 @@ function openRecord(r) {
     const card = addService();
     for (const [key, val] of Object.entries(item)) input(card, key).value = val;
   }
-  for (const key of ['currency', 'rate', 'alias', 'stage', 'paid', 'follow'])
+  for (const key of ['currency', 'rate', 'seller', 'alias', 'stage', 'paid', 'follow'])
     el(key).value = r[key];
   el('rate').disabled = r.currency === 'USD';
   showDesk(false);
@@ -355,6 +398,32 @@ function renderDesk() {
     element(cell, 'span', t(k === 'net' ? 'netTotal' : k));
     element(cell, 'b', k === 'due' ? stats[k] : usd(stats[k]), stats[k] < 0 ? 'loss' : '');
   }
+  const team = Ledger.team(records);
+  el('team').hidden = !team.length;
+  el('scores').replaceChildren();
+  for (const row of team) {
+    const group = element(el('scores'), 'section', '');
+    element(
+      group,
+      'h3',
+      (row.seller || t('noSeller')) +
+        ' · ' +
+        row.won +
+        '/' +
+        row.active +
+        ' (' +
+        (row.won / row.active).toLocaleString(locale(), {
+          style: 'percent',
+          maximumFractionDigits: 1,
+        }) +
+        ')',
+    );
+    for (const key of ['sold', 'net', 'settled', 'pending']) {
+      const pair = element(group, 'div', '', 'line');
+      element(pair, 'span', t(key === 'net' ? 'netTotal' : key));
+      element(pair, 'b', usd(row[key]), row[key] < 0n ? 'loss' : '');
+    }
+  }
   el('refund').hidden = !stats.review;
   el('refund').textContent = t('reviewFunds') + ' · ' + usd(stats.review);
   const list = el('records');
@@ -365,11 +434,15 @@ function renderDesk() {
   for (const r of [...records].sort((a, b) => next(a).localeCompare(next(b)))) {
     if (filter !== 'all' && !(filter === 'due' ? Ledger.due(r, date) : r.stage === filter))
       continue;
-    if (![r.alias, ...r.items.map((i) => i.service)].join(' ').toLowerCase().includes(query))
+    if (
+      ![r.alias, r.seller, ...r.items.map((i) => i.service)].join(' ').toLowerCase().includes(query)
+    )
       continue;
     const row = element(list, 'article', '', 'record');
     const info = element(row, 'div', '', 'info');
-    element(info, 'h3', r.alias);
+    element(info, 'h3', r.alias + (r.seller ? ' · ' + r.seller : ''));
+    if (r.stage !== 'cancelled' && Ledger.below(r)) element(info, 'p', t('reviewMargin'), 'loss');
+    if (r.stage === 'sent' && !r.follow) element(info, 'p', t('scheduleNext'));
     element(info, 'p', r.items.map((i) => i.service).join(' · '));
     if (r.follow && r.stage !== 'cancelled')
       element(

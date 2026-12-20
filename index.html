@@ -149,6 +149,10 @@
                   ><input data-key="commission" inputmode="decimal" value="0"
                 /></label>
               </div>
+              <label
+                ><span data-t="floor"></span><input data-key="floor" inputmode="decimal" value="0"
+              /></label>
+              <p class="note" data-key="gap" role="status"></p>
               <div class="line"><span data-t="net"></span><b data-key="net"></b></div>
             </div>
           </section>
@@ -203,6 +207,9 @@
             <h2 data-t="track"></h2>
             <div class="fields">
               <label class="wide"
+                ><span data-t="seller"></span
+                ><input id="seller" maxlength="16" autocomplete="off" /></label
+              ><label
                 ><span data-t="alias"></span><input id="alias" maxlength="48" autocomplete="off"
               /></label>
               <label
@@ -248,6 +255,11 @@
         </div>
       </div>
       <div id="metrics"></div>
+      <details class="card pipeline" id="team">
+        <summary data-t="bySeller"></summary>
+        <p class="note" data-t="ratio"></p>
+        <div id="scores"></div>
+      </details>
       <p id="refund" class="demo" hidden></p>
       <p id="deskMessage" role="status"></p>
       <div class="card pipeline">
@@ -272,7 +284,7 @@
       <p class="note" data-t="local"></p>
     </section>
     <section id="slip" hidden></section>
-    <footer class="wrap">OpenTourism AI &nbsp; / &nbsp; v0.3.0 &nbsp; · &nbsp; MIT</footer>
+    <footer class="wrap">OpenTourism AI &nbsp; / &nbsp; v0.4.0 &nbsp; · &nbsp; MIT</footer>
     <script src="quote.js"></script>
     <script src="matcher.js"></script>
     <script src="ledger.js"></script>

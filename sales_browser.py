@@ -29,6 +29,9 @@ def exercise(b, file, language, width):
         "alias": "Group Z23", "follow": "2021-08-15", "paid": "50,25", "time": "10:15"
     }.items():
         page.fill("#" + field, val)
+    page.fill("#seller", "ag-77")
+    page.fill("#floor","60")
+    assert page.locator("#gap.negative").count()==1
     page.select_option("#stage", "confirmed")
     page.click("#save")
     assert page.is_hidden("#voucher") and page.inner_text("#saleMessage")
@@ -40,6 +43,7 @@ def exercise(b, file, language, width):
     assert page.is_visible("#voucher"), page.inner_text("#saleMessage")
     page.click("#copy")
     copied = page.evaluate("window.copied")
+    assert "AG-77" not in copied.upper()
     assert "Lagoon" in copied and "250" in copied and "voucher" in copied.lower()
     assert not any(s in copied for s in ("REF239", "Z23", "PRIVATE", "111", "10:15"))
     page.emulate_media(media="print")
@@ -62,6 +66,10 @@ def exercise(b, file, language, width):
     page.click("#deskTab")
     assert page.locator(".record").count() == 1
     assert page.inner_text("#dueCount") == "1"
+    page.click("#team summary")
+    assert "AG-77" in page.inner_text("#scores")
+    page.fill("#search","ag-77")
+    assert page.locator(".record").count()==1
     assert "199" in page.inner_text("#metrics")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.click(".draftMessage")
@@ -78,6 +86,7 @@ def exercise(b, file, language, width):
     backup = info.value.path().read_bytes()
     assert b"PRIVATE" not in backup and len(json.loads(backup)["records"]) == 1
     page.click(".view")
+    assert page.input_value("#seller")=="AG-77" and page.input_value("#floor")=="60"
     assert page.input_value("#price") == "125" and page.input_value("#time") == "10:15"
     page.fill("#paid", "250.01")
     page.click("#save")
@@ -102,6 +111,7 @@ def exercise(b, file, language, width):
     if os.getenv("QA_DIR"):
         page.screenshot(path=str(Path(os.environ["QA_DIR"]) / f"sales-{width}.png"), full_page=True)
     page.click(".view")
+    assert page.input_value("#seller")=="AG-77" and page.input_value("#floor")=="60"
     assert page.input_value("#paid") == "50,25" and page.is_visible("#voucher")
     assert not errors, errors
     context.close()

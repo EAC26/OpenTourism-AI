@@ -754,3 +754,29 @@ input[type='date'] {
     justify-content: start;
   }
 }
+#team {
+  margin: 1rem 0;
+}
+#team summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+#scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+}
+#scores section {
+  border-top: 1px solid #bad6d1;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#scores .line {
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+[data-key='gap'].negative,
+.info .loss {
+  color: #a43221;
+  font-weight: 700;
+}

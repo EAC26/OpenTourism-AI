@@ -240,7 +240,7 @@ function showProblem(error) {
         ? 'rateHint'
         : ['people', 'children'].includes(field)
           ? 'countHint'
-          : ['discount', 'commission'].includes(field)
+          : ['discount', 'commission', 'floor'].includes(field)
             ? 'percentHint'
             : 'moneyHint';
   const name =
@@ -294,6 +294,7 @@ function render() {
   document.querySelectorAll('.negative').forEach((n) => n.classList.remove('negative'));
   amounts.forEach((key) => (el(key).textContent = '—'));
   cards().forEach((card) => (input(card, 'net').textContent = '—'));
+  cards().forEach((card) => (input(card, 'gap').textContent = ''));
   const items = cards().map(fields);
   const missing = items.findIndex((item) => !item.service);
   if (missing !== -1) {
@@ -311,6 +312,17 @@ function render() {
   const message = demo ? [t('sample'), ''] : [];
   items.forEach((item, i) => {
     const net = input(cards()[i], 'net');
+    const gap = input(cards()[i], 'gap');
+    const line = q.lines[i];
+    const missingNet = TourQuote.shortfall(line, item.floor);
+    const percent = Number((line.balance * 10000n) / line.total) / 100;
+    gap.textContent =
+      t('margin') +
+      ' · ' +
+      percent.toLocaleString(locale(), { maximumFractionDigits: 2 }) +
+      '% · ' +
+      (missingNet ? t('gap') + ' ' + usd(missingNet) : t('within'));
+    gap.classList.toggle('negative', missingNet > 0n);
     net.textContent = usd(q.lines[i].balance);
     net.classList.toggle('negative', q.lines[i].balance < 0n);
     message.push(...servicePreview(item, q.lines[i], i), '');
